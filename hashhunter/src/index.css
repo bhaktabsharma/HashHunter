@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-brand-gradient text-ink-primary antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .dark body {
+    @apply bg-brand-gradient-dark text-ink-primary-dark;
+  }
+
+  ::selection {
+    @apply bg-brand-blue/30;
+  }
+
+  /* Visible focus ring everywhere, keyboard users included. */
+  :focus-visible {
+    outline: 2px solid #3979d8;
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-2xl border border-black/5 bg-white/70 shadow-soft backdrop-blur-xl;
+    @apply dark:border-white/5 dark:bg-surface-dark-raised/70;
+  }
+
+  .mono-output {
+    @apply font-mono text-sm leading-relaxed tracking-tight;
+  }
+}
