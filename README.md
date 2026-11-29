@@ -21,6 +21,10 @@ testers, cybersecurity students and digital forensics researchers.
 > what works today. Nothing in this README claims a feature works unless
 > it's marked ✅.
 
+## ⚡ Live Website
+
+> **[🔗 View Live Website](https://bhaktabsharma.github.io/HashHunter/)**
+
 ---
 
 ## Why HashHunter
