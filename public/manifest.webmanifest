@@ -1,0 +1,13 @@
+{
+  "name": "HashHunter",
+  "short_name": "HashHunter",
+  "description": "Analyze. Identify. Understand. Secure. A local-first hash analysis, password security and cryptography toolkit.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F7FAFF",
+  "theme_color": "#3979D8",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
