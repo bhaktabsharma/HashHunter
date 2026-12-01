@@ -19,3 +19,19 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </React.StrictMode>,
 );
+
+// sw.js is a plain static file (public/), not a Vite module, so it can't
+// read import.meta.env.BASE_URL itself — registering it from here, where
+// that env var IS available, is what makes the scope correct under the
+// GitHub Pages sub-path rather than hardcoding a root-relative "/sw.js"
+// that would only work when deployed at a domain root.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      // Registration can fail (unsupported context, insecure origin in
+      // some setups) — offline support is a progressive enhancement, not
+      // required for the app to function, so this fails silently rather
+      // than surfacing an error to the user.
+    });
+  });
+}

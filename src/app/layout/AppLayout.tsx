@@ -1,13 +1,20 @@
-import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { ShieldHalf } from 'lucide-react';
 import clsx from 'clsx';
 import { Sidebar } from '../navigation/Sidebar';
 import { Topbar, MobileNavClose } from '../navigation/Topbar';
 import { navItems } from '../navigation/nav-items';
+import { recordVisit } from '../../storage/workspace';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const current = navItems.find((item) => item.path === location.pathname);
+    if (current && current.id !== 'dashboard') recordVisit(current.id);
+  }, [location.pathname]);
 
   return (
     <div className="flex min-h-screen">

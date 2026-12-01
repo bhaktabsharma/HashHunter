@@ -1,12 +1,21 @@
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { Clock, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import { navItems } from '../../app/navigation/nav-items';
 import { ToolCard } from '../../components/dashboard/ToolCard';
+import { useWorkspace } from '../../hooks/useWorkspace';
 
 const APP_VERSION = '0.1.0';
 
 export function Dashboard() {
   const tools = navItems.filter((item) => item.id !== 'dashboard');
   const available = tools.filter((item) => item.status === 'available').length;
+  const { favorites, recents, toggleFavorite } = useWorkspace();
+
+  const favoriteTools = favorites
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is (typeof tools)[number] => Boolean(t));
+  const recentTools = recents
+    .map((id) => tools.find((t) => t.id === id))
+    .filter((t): t is (typeof tools)[number] => Boolean(t));
 
   return (
     <div className="space-y-8">
@@ -34,10 +43,41 @@ export function Dashboard() {
         </div>
       </section>
 
+      {favoriteTools.length > 0 && (
+        <section>
+          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-ink-secondary dark:text-ink-secondary-dark">
+            <Star size={13} /> Favorites
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {favoriteTools.map((item) => (
+              <ToolCard key={item.id} item={item} isFavorite onToggleFavorite={toggleFavorite} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recentTools.length > 0 && (
+        <section>
+          <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-ink-secondary dark:text-ink-secondary-dark">
+            <Clock size={13} /> Recently used
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recentTools.map((item) => (
+              <ToolCard
+                key={item.id}
+                item={item}
+                isFavorite={favorites.includes(item.id)}
+                onToggleFavorite={toggleFavorite}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-secondary dark:text-ink-secondary-dark">
-            Tools
+            All tools
           </h2>
           <span className="flex items-center gap-1.5 text-xs text-ink-secondary dark:text-ink-secondary-dark">
             <Sparkles size={13} />
@@ -46,7 +86,12 @@ export function Dashboard() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((item) => (
-            <ToolCard key={item.id} item={item} />
+            <ToolCard
+              key={item.id}
+              item={item}
+              isFavorite={favorites.includes(item.id)}
+              onToggleFavorite={toggleFavorite}
+            />
           ))}
         </div>
       </section>

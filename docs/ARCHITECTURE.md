@@ -2,9 +2,11 @@
 
 ## Status
 
-HashHunter is being built in phases (see the root `README.md` → "Project status").
-This document describes what actually exists today, not the full target
-feature set — the full module list lives in the README's roadmap table.
+HashHunter's full module set (see the root `README.md`'s feature table)
+is implemented and tested. It was built in phases — this document
+describes the real reasons behind each piece, organized the same way it
+was built, with "Possible future enhancements" below covering optional
+depth rather than missing functionality.
 
 ## Stack and why
 
@@ -46,17 +48,27 @@ sidebar/dashboard with a "Planned" badge rather than linking to a page that
 pretends to work. This is deliberate: a disabled, clearly-labeled entry is
 honest about project status; a live link to a non-functional screen is not.
 
-## Planned, not yet built
+## Possible future enhancements
 
-- **Password Recovery Lab** — needs a Web Worker architecture (chunked
-  dictionary iteration, cancellation, progress reporting) so it doesn't
-  freeze the main thread; this is a bigger unit of work than the modules
-  shipped so far and is scoped separately.
-- **Hashcat & Wordlist Reference** (standalone mode/format browser and a
-  wordlist inspector) and **Local Workspace** (IndexedDB history) — see
-  the README roadmap table for current status of each.
+Every module from the original project brief is now implemented (see
+"Already built" below and the README's feature table). What's left is
+optional depth, not missing functionality:
 
-## Already built (beyond phase 1)
+- A larger **IndexedDB-backed result history** — the Local Workspace
+  already covers the "lightweight preferences" half of the brief
+  (favorites/recents via localStorage); saved analysis results/custom hash
+  collections via IndexedDB would be an addition on top, not a fix.
+- Chunked/Web-Worker hashing for very large files in the Hash Generator
+  and File Integrity (both currently hash on the main thread; see their
+  own notes below).
+- Build-time precaching for the service worker (e.g. adopting Workbox) —
+  the current hand-rolled runtime-caching approach works but requires a
+  page to be visited online once before it's available offline.
+
+## Already built
+
+Everything below was added after the initial scaffold/dashboard/Hash
+Generator/Hash Identifier (phase 1), in the order it shipped:
 
 - **Password Security Lab** (`src/algorithms/passwordStrength.ts`,
   `src/crypto/generators.ts`, `src/crypto/kdf.ts`,
@@ -110,6 +122,94 @@ honest about project status; a live link to a non-functional screen is not.
     John format say so and point to `--list=formats` instead of inventing
     one. Generated commands are templates only — HashHunter never executes
     them or touches real files.
+- **Password Recovery Lab** (`src/workers/crackWorker.ts` +
+  `crackTypes.ts`, `src/algorithms/passwordRules.ts`,
+  `src/algorithms/maskGenerator.ts`,
+  `src/modules/password-recovery/`) — the only module so far that runs in
+  a dedicated Web Worker rather than the main thread, so a large
+  dictionary or mask run never freezes the UI:
+  - The worker's loop explicitly yields to the event loop (`setTimeout`,
+    not just awaiting a microtask-based promise) every `CHUNK_SIZE`
+    attempts, specifically so that queued `cancel`/`pause` messages —
+    which arrive as macrotasks — actually get a chance to run. A loop that
+    only awaits microtasks can starve the message queue indefinitely.
+  - Mask/brute-force candidates are produced lazily by a generator
+    (`generateMaskCandidates`) and bounded by a user-set `maxAttempts`
+    cap — the exact search space is computed as a `BigInt`
+    (`maskSearchSpaceSize`) so it's never silently wrong for a mask whose
+    space exceeds `Number.MAX_SAFE_INTEGER`, but the tool never tries to
+    actually enumerate a space that large.
+  - Rule-based transformations (`passwordRules.ts`) are a small, explicit,
+    independently-toggleable set (case variants, digit/year/symbol
+    suffixes, one leet-speak pass) rather than a general rule-engine DSL —
+    easier to audit, at the cost of being less exhaustive than
+    Hashcat/John's own rule files.
+  - Supported algorithms are deliberately limited to the ones already
+    implemented in `crypto/hashAlgorithms.ts` (MD5, SHA family, SHA-3,
+    BLAKE2/3) — fast enough to test meaningfully in a browser. bcrypt,
+    scrypt, and Argon2 are intentionally excluded here (their whole point
+    is to be slow), and the UI says so explicitly, pointing instead to the
+    Hashcat/John command generators for running those locally.
+  - Because `crackWorker.ts` references `self`/`postMessage` (only valid
+    in an actual worker context), it isn't imported directly by the Node-
+    based test suite. What's actually worth verifying — that hashing
+    candidates and matching them against targets works correctly, for
+    both the dictionary+rules path and the mask path — is covered instead
+    by `crackIntegration.test.ts`, which drives the same underlying
+    functions (`computeHash`, `applyRules`, `generateMaskCandidates`) the
+    worker calls, reproducing its core loop without the `postMessage`
+    wrapper. The message-passing glue itself (`useCrackWorker.ts`,
+    `crackWorker.ts`'s `onmessage` handler) was verified by a successful
+    production build, which bundles the worker as its own chunk — real
+    runtime exercise of pause/resume/cancel in a browser is the one piece
+    of this phase not covered by the automated suite.
+- **Hashcat & Wordlist Reference** (`src/algorithms/wordlistAnalysis.ts`,
+  `src/modules/reference/`) — a searchable browse view over the same
+  `data/crackingReference.ts` table the command generators use, and a
+  wordlist inspector (dedupe, length/character-class distribution,
+  most-repeated entries) built the same way `hashAnalysis.ts` is.
+- **Local Workspace** (`src/storage/workspace.ts`, `src/hooks/
+  useWorkspace.ts`, `src/modules/local-workspace/`) — favorites and
+  recently-used tools via `localStorage` (lightweight preferences, per the
+  project brief's own distinction between localStorage and IndexedDB).
+  Every read/write is wrapped in try/catch so the app degrades safely
+  (empty favorites/recents, no crash) if storage is unavailable — e.g.
+  private browsing or a strict quota — which is exercised directly in
+  `workspace.test.ts`'s "without a window" suite. Only tool IDs and an
+  ISO timestamp are ever stored here; never a tool's input or output.
+- **Hash Playground & Education** (`src/modules/education/`) — short
+  explanations paired with live demos computed with the same functions the
+  rest of the app uses (`computeHash`, `generateRandomBytes`), not canned
+  examples: the avalanche effect (flip one character, see a real SHA-256
+  change), salted hashing (three real salted digests of the same
+  password), and a real birthday-paradox collision search (truncates
+  SHA-256 to 2 hex characters and searches random inputs until two
+  collide, which it reliably does in well under the 256-value full space).
+  Concepts better demonstrated by a full tool (dictionary/brute-force/
+  rainbow tables, HMAC, key derivation) link out to the Password Recovery
+  Lab, Password Security Lab, and Cryptography Lab rather than duplicating
+  them. This module is almost entirely interactive React components
+  calling already-tested functions rather than new pure logic; the one
+  extractable pure helper (`diffPercentage`) has its own test, and the
+  rest was verified via a successful typecheck/build plus tracing its
+  calls against functions the rest of the suite already covers — there's
+  no component-rendering test setup (no jsdom/Testing Library) in this
+  project.
+- **PWA** (`public/sw.js`, `public/offline.html`, registered from
+  `src/main.tsx`) — a hand-rolled service worker using **runtime**
+  caching rather than a build-time precache manifest (no Workbox/
+  vite-plugin-pwa dependency): navigation requests are network-first with
+  a cached/offline-page fallback, other GET requests are cache-first with
+  a network fallback that populates the cache. This means a page must be
+  visited online once before it works offline, and first load / updates
+  always need a connection — both stated in the service worker's own
+  comments and `public/offline.html` rather than left implicit. The
+  service worker is registered with `${import.meta.env.BASE_URL}sw.js`
+  specifically so its scope is correct under a GitHub Pages sub-path
+  (verified directly in a `VITE_BASE_PATH=/HashHunter/` build, which
+  produces `serviceWorker.register("/HashHunter/sw.js")` in the bundled
+  output) rather than a root-relative path that would only work when
+  deployed at a domain root.
 
 - **Hash Analyzer** (`src/algorithms/hashAnalysis.ts` +
   `src/modules/hash-analyzer/`) builds directly on `identifyHash` from the

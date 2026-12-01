@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HashHunter — Offline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7faff;
+        --card: #ffffff;
+        --text: #172337;
+        --muted: #718096;
+        --accent: #3979d8;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101722;
+          --card: #172333;
+          --text: #e7ecf5;
+          --muted: #8c9ab3;
+          --accent: #6ea8fe;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        max-width: 420px;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+        box-shadow: 0 8px 24px -12px rgba(55, 110, 216, 0.25);
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 0 8px;
+      }
+      p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin: 0 0 20px;
+      }
+      button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>You're offline</h1>
+      <p>
+        This page hasn't been cached yet for offline use. HashHunter caches pages as you visit
+        them, so previously-opened tools may still work — reconnect to load this one for the
+        first time.
+      </p>
+      <button onclick="location.reload()">Try again</button>
+    </div>
+  </body>
+</html>

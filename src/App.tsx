@@ -9,6 +9,10 @@ import { PasswordSecurityLab } from './modules/password-security/PasswordSecurit
 import { FileIntegrity } from './modules/file-integrity/FileIntegrity';
 import { CryptographyLab } from './modules/cryptography-lab/CryptographyLab';
 import { SecurityResearch } from './modules/security-research/SecurityResearch';
+import { PasswordRecoveryLab } from './modules/password-recovery/PasswordRecoveryLab';
+import { HashcatReference } from './modules/reference/HashcatReference';
+import { LocalWorkspace } from './modules/local-workspace/LocalWorkspace';
+import { Education } from './modules/education/Education';
 
 export default function App() {
   return (
@@ -23,11 +27,10 @@ export default function App() {
         <Route path="/file-integrity" element={<FileIntegrity />} />
         <Route path="/cryptography-lab" element={<CryptographyLab />} />
         <Route path="/security-research" element={<SecurityResearch />} />
-        {/* Password Recovery Lab, the Hashcat/wordlist reference center,
-            the education playground, and the local workspace are scheduled
-            for a later phase — see docs/ARCHITECTURE.md — and are
-            intentionally not routed yet rather than routed to a fake or
-            placeholder screen. */}
+        <Route path="/password-recovery" element={<PasswordRecoveryLab />} />
+        <Route path="/reference" element={<HashcatReference />} />
+        <Route path="/local-workspace" element={<LocalWorkspace />} />
+        <Route path="/education" element={<Education />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>
