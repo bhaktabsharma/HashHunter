@@ -12,6 +12,7 @@ testers, cybersecurity students and digital forensics researchers.
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3179C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Built with Vite](https://img.shields.io/badge/Built%20with-Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Deploy to GitHub Pages](https://img.shields.io/badge/Deploy-GitHub%20Pages-222?logo=github)](./.github/workflows/deploy.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6EA8FE?style=flat-square)](https://bhaktabsharma.github.io/HashHunter/)
 
 </div>
 
@@ -65,7 +66,7 @@ and a responsive layout down to mobile. Tokens live in
 ## Getting started
 
 ```bash
-git clone https://github.com/USERNAME/HashHunter.git
+git clone https://github.com/bhaktabsharma/HashHunter.git
 cd HashHunter
 npm install
 npm run dev
@@ -91,8 +92,8 @@ npm test
 `.github/workflows/deploy.yml` builds and deploys `dist/` on every push to
 `main`, using the official `actions/deploy-pages` flow. It sets
 `VITE_BASE_PATH` to `/${{ github.event.repository.name }}/` automatically,
-so the site works at `https://USERNAME.github.io/REPOSITORY/` whatever the
-repository is named — no manual base-path editing required. Enable Pages
+so the site is served from the repository's GitHub Pages URL — no manual
+base-path editing required (this repo: `https://bhaktabsharma.github.io/HashHunter/`). Enable Pages
 once, under **Settings → Pages → Source → GitHub Actions**, and the first
 push to `main` deploys it.
 
